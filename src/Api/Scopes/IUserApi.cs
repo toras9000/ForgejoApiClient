@@ -386,12 +386,14 @@ public interface IUserApi : IApiScope
         => GetRequest($"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
 
     /// <summary>Create a public key</summary>
+    /// <param name="auth">BASIC認証情報</param>
     /// <param name="options"></param>
     /// <param name="cancelToken">キャンセルトークン</param>
     /// <returns>PublicKey</returns>
     [ForgejoEndpoint("POST", "/user/keys", "Create a public key")]
-    public Task<PublicKey> AddPublicKeyAsync(CreateKeyOption options, CancellationToken cancelToken = default)
-        => PostRequest("user/keys", options, ApiDataSerializerContext.Default.CreateKeyOption, cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
+    [ManualEdit("このAPIはトークン認証では通らない。Basic認証情報を利用。")]
+    public Task<PublicKey> AddPublicKeyAsync(BasicAuthCredential auth, CreateKeyOption options, CancellationToken cancelToken = default)
+        => PostRequest(auth, "user/keys", options, ApiDataSerializerContext.Default.CreateKeyOption, cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
 
     /// <summary>Delete a public key</summary>
     /// <param name="id">id of key to delete</param>

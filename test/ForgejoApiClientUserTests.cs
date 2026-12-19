@@ -123,10 +123,17 @@ public class ForgejoApiClientUserTests : ForgejoApiClientTestsBase
 
         // テスト用になにか行動を起こす
         await using var resources = new TestForgejoResources(client);
-        var repo = await resources.CreateTestRepoAsync($"repo-{DateTime.Now.Ticks:X16}");
+        for (var i = 0; i < 10; i++)
+        {
+            await resources.CreateTestRepoAsync($"repo-{DateTime.Now.Ticks:X16}");
+            await Task.Delay(1);
+        }
 
         // テスト対象メソッドを実行
-        var heatmaps = await client.User.ListUserHeatmapAsync(this.TestTokenUser);
+        var heatmaps = await TestCallHelper.TrySatisfy(
+            caller: breaker => client.User.ListUserHeatmapAsync(this.TestTokenUser),
+            condition: map => 0 < map?.Length
+        );
         heatmaps.Should().NotBeEmpty();
     }
 
@@ -508,7 +515,7 @@ public class ForgejoApiClientUserTests : ForgejoApiClientTestsBase
         using var client = new ForgejoClient(this.TestService, this.TestToken);
 
         // SSHキー作成
-        var key = await client.User.AddPublicKeyAsync(new(key: TestConstants.TestSshPubKey, title: "test-pubkey"));
+        var key = await client.User.AddPublicKeyAsync(this.TestAdminUser, new(key: TestConstants.TestSshPubKey, title: "test-pubkey"));
 
         // SSHキー取得
         var ket_get = await client.User.GetPublicKeyAsync(key.id!.Value);
