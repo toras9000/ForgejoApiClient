@@ -312,7 +312,7 @@ public interface IUserApi : IApiScope
         => GetRequest("user/times".WithQuery().Param(since).Param(before).Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.TrackedTimeArray, cancelToken);
     #endregion
 
-    #region Key
+    #region GpgKey
     /// <summary>Get a Token to verify</summary>
     /// <param name="cancelToken">キャンセルトークン</param>
     /// <returns>APIString is a string response</returns>
@@ -367,7 +367,9 @@ public interface IUserApi : IApiScope
     [ForgejoEndpoint("GET", "/users/{username}/gpg_keys", "List the given user's GPG keys")]
     public Task<GPGKey[]> ListUserGpgKeysAsync(string username, PagingOptions paging = default, CancellationToken cancelToken = default)
         => GetRequest($"users/{username}/gpg_keys".WithQuery().Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.GPGKeyArray, cancelToken);
+    #endregion
 
+    #region PublicKey
     /// <summary>List the authenticated user&apos;s public keys</summary>
     /// <param name="fingerprint">fingerprint of the key</param>
     /// <param name="paging">ページングオプション</param>
@@ -377,6 +379,16 @@ public interface IUserApi : IApiScope
     public Task<PublicKey[]> ListPublicKeysAsync(string? fingerprint = default, PagingOptions paging = default, CancellationToken cancelToken = default)
         => GetRequest("user/keys".WithQuery().Param(fingerprint).Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKeyArray, cancelToken);
 
+    /// <summary>List the authenticated user&apos;s public keys</summary>
+    /// <param name="auth">BASIC認証情報</param>
+    /// <param name="fingerprint">fingerprint of the key</param>
+    /// <param name="paging">ページングオプション</param>
+    /// <param name="cancelToken">キャンセルトークン</param>
+    /// <returns>PublicKeyList</returns>
+    [ForgejoEndpoint("GET", "/user/keys", "List the authenticated user's public keys")]
+    public Task<PublicKey[]> ListPublicKeysAsync(BasicAuthCredential auth, string? fingerprint = default, PagingOptions paging = default, CancellationToken cancelToken = default)
+        => GetRequest(auth, "user/keys".WithQuery().Param(fingerprint).Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKeyArray, cancelToken);
+
     /// <summary>Get a public key</summary>
     /// <param name="id">id of key to get</param>
     /// <param name="cancelToken">キャンセルトークン</param>
@@ -384,6 +396,15 @@ public interface IUserApi : IApiScope
     [ForgejoEndpoint("GET", "/user/keys/{id}", "Get a public key")]
     public Task<PublicKey> GetPublicKeyAsync(long id, CancellationToken cancelToken = default)
         => GetRequest($"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
+
+    /// <summary>Get a public key</summary>
+    /// <param name="auth">BASIC認証情報</param>
+    /// <param name="id">id of key to get</param>
+    /// <param name="cancelToken">キャンセルトークン</param>
+    /// <returns>PublicKey</returns>
+    [ForgejoEndpoint("GET", "/user/keys/{id}", "Get a public key")]
+    public Task<PublicKey> GetPublicKeyAsync(BasicAuthCredential auth, long id, CancellationToken cancelToken = default)
+        => GetRequest(auth, $"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
 
     /// <summary>Create a public key</summary>
     /// <param name="auth">BASIC認証情報</param>
@@ -401,6 +422,14 @@ public interface IUserApi : IApiScope
     [ForgejoEndpoint("DELETE", "/user/keys/{id}", "Delete a public key")]
     public Task DeletePublicKeyAsync(long id, CancellationToken cancelToken = default)
         => DeleteRequest($"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.EmptyResult, cancelToken);
+
+    /// <summary>Delete a public key</summary>
+    /// <param name="auth">BASIC認証情報</param>
+    /// <param name="id">id of key to delete</param>
+    /// <param name="cancelToken">キャンセルトークン</param>
+    [ForgejoEndpoint("DELETE", "/user/keys/{id}", "Delete a public key")]
+    public Task DeletePublicKeyAsync(BasicAuthCredential auth, long id, CancellationToken cancelToken = default)
+        => DeleteRequest(auth, $"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.EmptyResult, cancelToken);
 
     /// <summary>List the given user&apos;s public keys</summary>
     /// <param name="username">username of user</param>
@@ -622,6 +651,17 @@ public interface IUserApi : IApiScope
     [ForgejoEndpoint("GET", "/users/{username}/tokens", "List the specified user's access tokens")]
     public Task<AccessToken[]> ListUserApiTokensAsync(string username, PagingOptions paging = default, CancellationToken cancelToken = default)
         => GetRequest($"users/{username}/tokens".WithQuery().Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.AccessTokenArray, cancelToken);
+
+    /// <summary>List the specified user&apos;s access tokens</summary>
+    /// <param name="auth">BASIC認証情報</param>
+    /// <param name="username">username of user</param>
+    /// <param name="paging">ページングオプション</param>
+    /// <param name="cancelToken">キャンセルトークン</param>
+    /// <returns>AccessTokenList</returns>
+    [ForgejoEndpoint("GET", "/users/{username}/tokens", "List the specified user's access tokens")]
+    [ManualEdit("同種のAPIを同じように扱えるよう、Basic認証情報オーバロードを用意。")]
+    public Task<AccessToken[]> ListUserApiTokensAsync(BasicAuthCredential auth, string username, PagingOptions paging = default, CancellationToken cancelToken = default)
+        => GetRequest(auth, $"users/{username}/tokens".WithQuery().Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.AccessTokenArray, cancelToken);
 
     /// <summary>Generate an access token for the specified user</summary>
     /// <param name="auth">BASIC認証情報</param>
