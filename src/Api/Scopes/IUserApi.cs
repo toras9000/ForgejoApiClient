@@ -386,6 +386,7 @@ public interface IUserApi : IApiScope
     /// <param name="cancelToken">キャンセルトークン</param>
     /// <returns>PublicKeyList</returns>
     [ForgejoEndpoint("GET", "/user/keys", "List the authenticated user's public keys")]
+    [ManualEdit("同種のAPIを同じように扱えるよう、Basic認証情報オーバロードを用意。")]
     public Task<PublicKey[]> ListPublicKeysAsync(BasicAuthCredential auth, string? fingerprint = default, PagingOptions paging = default, CancellationToken cancelToken = default)
         => GetRequest(auth, "user/keys".WithQuery().Param(fingerprint).Param(paging), cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKeyArray, cancelToken);
 
@@ -403,6 +404,7 @@ public interface IUserApi : IApiScope
     /// <param name="cancelToken">キャンセルトークン</param>
     /// <returns>PublicKey</returns>
     [ForgejoEndpoint("GET", "/user/keys/{id}", "Get a public key")]
+    [ManualEdit("同種のAPIを同じように扱えるよう、Basic認証情報オーバロードを用意。")]
     public Task<PublicKey> GetPublicKeyAsync(BasicAuthCredential auth, long id, CancellationToken cancelToken = default)
         => GetRequest(auth, $"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.PublicKey, cancelToken);
 
@@ -428,6 +430,7 @@ public interface IUserApi : IApiScope
     /// <param name="id">id of key to delete</param>
     /// <param name="cancelToken">キャンセルトークン</param>
     [ForgejoEndpoint("DELETE", "/user/keys/{id}", "Delete a public key")]
+    [ManualEdit("同種のAPIを同じように扱えるよう、Basic認証情報オーバロードを用意。")]
     public Task DeletePublicKeyAsync(BasicAuthCredential auth, long id, CancellationToken cancelToken = default)
         => DeleteRequest(auth, $"user/keys/{id}", cancelToken).JsonResponseAsync(ApiDataSerializerContext.Default.EmptyResult, cancelToken);
 
